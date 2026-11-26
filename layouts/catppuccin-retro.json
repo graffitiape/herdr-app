@@ -1,0 +1,108 @@
+{
+  "id": "root",
+  "cloned_from": {
+    "name": "win98",
+    "version": "0.1.18"
+  },
+  "type": "column",
+  "children": [
+    {
+      "id": "screen",
+      "type": "row",
+      "children": [
+        {
+          "id": "desktop",
+          "type": "block",
+          "content": {
+            "mod": "themed-retro",
+            "props": {
+              "role": "desktop"
+            }
+          },
+          "size": {
+            "px": 70
+          },
+          "window_drag": true
+        },
+        {
+          "id": "main",
+          "type": "block",
+          "content": {
+            "tab": "active",
+            "pane": {
+              "header": {
+                "content": {
+                  "mod": "themed-retro",
+                  "props": {
+                    "role": "window"
+                  }
+                },
+                "reveal": "always",
+                "height": 15,
+                "position": "top"
+              },
+              "background": "background",
+              "border": {
+                "width": 2.5,
+                "color": "border"
+              },
+              "focus": {
+                "width": 2.5,
+                "color": "accent"
+              },
+              "radius": 0,
+              "gap": 8,
+              "lone": true
+            }
+          },
+          "padding": [
+            10,
+            10
+          ]
+        }
+      ],
+      "resizable": false,
+      "floating": [
+        {
+          "id": "clippy",
+          "content": {
+            "mod": "themed-retro",
+            "props": {
+              "role": "clippy"
+            }
+          },
+          "edge": "left",
+          "align": "end"
+        }
+      ]
+    },
+    {
+      "id": "taskbar",
+      "type": "block",
+      "content": {
+        "mod": "themed-retro",
+        "props": {
+          "role": "taskbar"
+        }
+      },
+      "size": {
+        "px": 23.33300018310547
+      },
+      "window_drag": true
+    }
+  ],
+  "background": "canvas",
+  "font": "PxPlus IBM VGA 8x16",
+  "font_size": 16,
+  "ui_font": "Pixelated MS Sans Serif",
+  "terminal_padding": [
+    4,
+    2
+  ],
+  "titlebar": "none",
+  "traffic_lights": [
+    14,
+    14
+  ],
+  "preview": "layouts/catppuccin-retro.png"
+}

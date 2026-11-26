@@ -1,0 +1,47 @@
+{
+  "id": "root",
+  "type": "column",
+  "background": "canvas",
+  "preview": "layouts/agent-board.png",
+  "children": [
+    {
+      "id": "agent-board",
+      "type": "block",
+      "size": { "weight": 1 },
+      "min": 145,
+      "content": { "mod": "agent-board" }
+    },
+    {
+      "id": "agent-board-terminal",
+      "type": "column",
+      "hidden": true,
+      "size": { "weight": 1 },
+      "min": 155,
+      "padding": [8, 16],
+      "gap": 8,
+      "resizable": false,
+      "children": [
+        {
+          "id": "tabs",
+          "type": "block",
+          "size": { "px": 38 },
+          "content": { "mod": "themed-terminals-bar" }
+        },
+        {
+          "id": "main",
+          "type": "block",
+          "content": {
+            "tab": "active",
+            "pane": {
+              "gap": 8,
+              "radius": 9,
+              "lone": true,
+              "border": { "width": 1, "color": "border" },
+              "focus": { "width": 1, "color": "accent" }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
