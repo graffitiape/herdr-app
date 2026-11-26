@@ -221,7 +221,7 @@ export default class AgentBoard extends View {
           .rounded(7).border(1).border_color(t.border).bg(t.surface)
           .text_size(12).text_color(t.foreground).cursor_pointer().hover((el) => el.bg(t.raised))
           .tooltip("Switch to the Herdr workspace (⌘⇧K)")
-          .on_click(() => run("layout.switch", { name: "main" }))
+          .on_click(() => run("layout.switch", { name: "herdr-workspace" }))
           .child(svg(`${workspaceIcons}/panel-left.svg`).size(13).text_color(t.muted))
           .child("Workspace"))
         .child(h_flex().id("agent-board-toggle-terminal").flex_none().h(28).px(8).gap(6).items_center()

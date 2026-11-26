@@ -74,6 +74,6 @@
     "cmd-backspace": "send:\u0015"
   },
   "layout:agent-board": {
-    "cmd-shift-k": "layout.switch:main"
+    "cmd-shift-k": "layout.switch:herdr-workspace"
   }
 }

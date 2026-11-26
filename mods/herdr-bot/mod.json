@@ -1,0 +1,13 @@
+{
+  "title": "Herdr Bot settings",
+  "place": "none",
+  "overlay": { "width": 360, "height": 243 },
+  "palette": [
+    {
+      "title": "Herdr Bot settings",
+      "command": "mod.open",
+      "args": { "name": "herdr-bot" },
+      "words": "agent codex claude copilot"
+    }
+  ]
+}

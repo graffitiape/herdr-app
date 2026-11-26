@@ -14,6 +14,8 @@
 !/layouts/catppuccin-retro.png
 !/layouts/catppuccin-terminals.json
 !/layouts/catppuccin-terminals.png
+!/layouts/herdr-workspace.json
+!/layouts/herdr-workspace.png
 
 !/themes/
 /themes/*
@@ -23,9 +25,11 @@
 !/mods/
 /mods/*
 !/mods/agent-board/
+!/mods/herdr-bot/
 !/mods/themed-retro/
 !/mods/themed-terminals-bar/
 !/mods/themed-terminals-pane/
+!/mods/workspace-tabs/
 
 /mods/**/.*
 /mods/**/gpui-kit.d.ts

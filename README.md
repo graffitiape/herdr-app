@@ -1,6 +1,14 @@
 # Herdr Desktop setup
 
-Personal Herdr Desktop configuration with Agent Board, Catppuccin Macchiato and Latte, themed Terminals and Retro layouts, and macOS shortcuts. Press **⌘⇧K** to switch between the workspace and Agent Board.
+Personal Herdr Desktop configuration with Herdr Bot, Agent Board, Catppuccin Macchiato and Latte, themed Terminals and Retro layouts, and macOS shortcuts. Press **⌘⇧K** to switch between Herdr Workspace and Agent Board.
+
+In **Herdr Workspace**, **Changes** opens Lazygit in a new tab at the current Git repository’s root. Install Lazygit on the machine where the project runs.
+
+## Herdr Bot
+
+Select **Herdr Workspace** in **Settings → Look** to see Herdr Bot above Spaces. Clicking the Bot starts or reopens its agent in the active Herdr configuration directory, normally `~/.config/herdr-app`.
+
+Use the gear beside Herdr Bot to choose Codex, Claude Code, or GitHub Copilot. Codex is the default, and each provider keeps its own tab. Install the chosen provider’s CLI locally.
 
 ## Install on a new Mac
 
@@ -33,4 +41,4 @@ To access live sessions on the original machine, add it over SSH in **Settings �
 
 ## Credits
 
-The themed terminal bar, pane header, and Retro mod are modified copies of Herdr’s bundled components. The upstream Apache 2.0 license is in `licenses/herdr-app.txt`, and the bundled font licenses are in `mods/themed-retro/fonts/`. [Herdr Desktop source](https://github.com/herdrdev/herdr-app)
+The workspace tab bar, themed terminal bar, pane header, and Retro mod are modified copies of Herdr’s bundled components. The upstream Apache 2.0 license is in `licenses/herdr-app.txt`, and the bundled font licenses are in `mods/themed-retro/fonts/`. [Herdr Desktop source](https://github.com/herdrdev/herdr-app)
