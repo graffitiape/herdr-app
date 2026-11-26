@@ -29,6 +29,7 @@
 !/mods/themed-retro/
 !/mods/themed-terminals-bar/
 !/mods/themed-terminals-pane/
+!/mods/workspace-spaces/
 !/mods/workspace-tabs/
 
 /mods/**/.*

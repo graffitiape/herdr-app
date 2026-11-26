@@ -6,9 +6,9 @@ In **Herdr Workspace**, **Changes** opens Lazygit in a new tab at the current Gi
 
 ## Herdr Bot
 
-Select **Herdr Workspace** in **Settings → Look** to see Herdr Bot above Spaces. Clicking the Bot starts or reopens its agent in the active Herdr configuration directory, normally `~/.config/herdr-app`.
+Select **Herdr Workspace** in **Settings → Look** to see Herdr Bot as a dedicated space above the project list. Clicking it returns to its last selected tab. On first use it opens an agent in the active Herdr configuration directory, normally `~/.config/herdr-app`.
 
-Use the gear beside Herdr Bot to choose Codex, Claude Code, or GitHub Copilot. Codex is the default, and each provider keeps its own tab. Install the chosen provider’s CLI locally.
+Use the gear to open Codex, Claude Code, or GitHub Copilot. Codex is the default, and each provider keeps its own tab. Install the chosen provider’s CLI locally.
 
 ## Install on a new Mac
 
@@ -41,4 +41,4 @@ To access live sessions on the original machine, add it over SSH in **Settings �
 
 ## Credits
 
-The workspace tab bar, themed terminal bar, pane header, and Retro mod are modified copies of Herdr’s bundled components. The upstream Apache 2.0 license is in `licenses/herdr-app.txt`, and the bundled font licenses are in `mods/themed-retro/fonts/`. [Herdr Desktop source](https://github.com/herdrdev/herdr-app)
+The workspace sidebar and tab bar, themed terminal bar, pane header, and Retro mod are modified copies of Herdr’s bundled components. The upstream Apache 2.0 license is in `licenses/herdr-app.txt`, and the bundled font licenses are in `mods/themed-retro/fonts/`. [Herdr Desktop source](https://github.com/herdrdev/herdr-app)

@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { appHome, checking, closeOverlay, home, knownAgents, layout, notify, openOverlay, props, run, setShared, shared, spaces, theme } from "herdr";
+import { appHome, checking, closeOverlay, home, knownAgents, layout, notify, openOverlay, panes, props, run, setShared, shared, spaces, theme } from "herdr";
 
 const providers = [
   { key: "codex", name: "Codex" },
@@ -8,6 +8,8 @@ const providers = [
   { key: "copilot", name: "GitHub Copilot" },
 ];
 const preference = "herdr-bot.provider";
+const spacePreference = "herdr-bot.space";
+const workspaceName = "Herdr Bot";
 const chrome = "mods/workspace-chrome";
 
 function selectedProvider() {
@@ -19,25 +21,38 @@ function tabTitle(provider) {
   return `Herdr Bot · ${provider.name}`;
 }
 
-function findSession(provider, allSpaces) {
-  const title = tabTitle(provider);
-  for (const space of allSpaces) {
-    if (space.machine) continue;
-    const tab = space.tabs.find(({ name }) => name === title);
-    if (tab) return { space, tab };
-  }
-  return null;
+function findWorkspace() {
+  const local = spaces().filter(({ machine }) => !machine);
+  const savedId = shared(spacePreference);
+  const saved = local.find(({ id }) => id === savedId);
+  if (saved) return saved;
+
+  const folder = appHome().replace(/[/\\]+$/, "");
+  const created = local.find(space => space.name === workspaceName && space.folder === folder);
+  if (created) return created;
+
+  // The old launcher could put Bot tabs in a general space. Adopt only spaces
+  // where every terminal already belongs to the Herdr configuration folder.
+  const configName = folder.split(/[/\\]/).pop();
+  const botTabs = new Set(providers.map(tabTitle));
+  const terminals = panes().filter(pane => pane.terminal);
+  const configSpaces = local.filter(space => {
+    const tabs = new Set(space.tabs.map(tab => tab.id));
+    const members = terminals.filter(pane => tabs.has(pane.tab));
+    return members.length > 0 && members.every(({ cwd }) =>
+      cwd === folder || cwd?.startsWith(folder + "/") || cwd?.startsWith(folder + "\\"));
+  });
+  return configSpaces.find(space => space.tabs.some(tab => botTabs.has(tab.name)))
+    ?? configSpaces.find(space => space.name === workspaceName || space.name === configName);
 }
 
 function robotMark(t) {
   const ink = t.accent_foreground;
-  return div().relative().size(28).rounded(8).flex_none().bg(t.accent)
-    .child(div().absolute().left(7).top(10).w(14).h(11).rounded(4).border(1.5).border_color(ink))
-    .child(div().absolute().left(13).top(6).w(2).h(4).rounded(1).bg(ink))
-    .child(div().absolute().left(10).top(14).size(2).rounded(1).bg(ink))
-    .child(div().absolute().left(16).top(14).size(2).rounded(1).bg(ink))
-    .child(div().absolute().left(5).top(14).w(2).h(3).rounded(1).bg(ink))
-    .child(div().absolute().left(21).top(14).w(2).h(3).rounded(1).bg(ink));
+  return div().relative().size(18).rounded(5).flex_none().bg(t.accent)
+    .child(div().absolute().left(4).top(6).w(10).h(8).rounded(3).border(1).border_color(ink))
+    .child(div().absolute().left(8).top(3).w(2).h(3).rounded(1).bg(ink))
+    .child(div().absolute().left(6).top(9).size(2).rounded(1).bg(ink))
+    .child(div().absolute().left(10).top(9).size(2).rounded(1).bg(ink));
 }
 
 function showSettings() {
@@ -58,11 +73,20 @@ export default class HerdrBot extends View {
   }
 
   open(provider, cx) {
+    const workspace = findWorkspace();
+    if (workspace) run("space.select", { id: workspace.id });
+    else this.openProvider(provider, cx);
+  }
+
+  openProvider(provider, cx, overlay) {
     if (this.launching) return;
-    const current = findSession(provider, spaces());
-    if (current) {
-      if (!current.space.active) run("space.select", { id: current.space.id });
-      run("tab.select", { id: current.tab.id });
+    const current = findWorkspace();
+    const title = tabTitle(provider);
+    const tab = current?.tabs.find(({ name }) => name === title);
+    if (tab) {
+      if (!current.active) run("space.select", { id: current.id });
+      run("tab.select", { id: tab.id });
+      if (overlay) closeOverlay(overlay);
       return;
     }
 
@@ -82,14 +106,14 @@ export default class HerdrBot extends View {
           cx.notify();
           return;
         }
-        const local = spaces().filter(({ machine }) => !machine);
-        const workspace = local.find(({ tabs }) => tabs.some(({ name }) => providers.some((choice) => name === tabTitle(choice))))
-          ?? local.find(({ name }) => name === "Herdr Bot")
-          ?? local.find(({ folder }) => folder === home());
+        const workspace = findWorkspace();
         const folder = appHome();
-        const title = tabTitle(provider);
         if (workspace) run("tab.new", { space: workspace.id, name: title, folder, argv: agent.run });
-        else run("space.new", { name: "Herdr Bot", tab: title, machine: "", folder, argv: agent.run });
+        else run("space.new", { name: workspaceName, tab: title, machine: "", folder, argv: agent.run });
+        if (overlay) {
+          closeOverlay(overlay);
+          return;
+        }
         cx.timer.after(3500, (cx) => {
           if (this.launching === provider) {
             this.launching = null;
@@ -123,9 +147,10 @@ export default class HerdrBot extends View {
           .rounded(6).border(1).border_color(selected ? t.accent : t.border)
           .bg(selected ? t.selected : t.surface).cursor_pointer().hover((el) => el.bg(t.hover))
           .accessibility_label(choice.name)
-          .on_click(() => {
+          .on_click((_event, cx) => {
             setShared(preference, choice.key);
-            closeOverlay(overlay);
+            if (findWorkspace()) this.openProvider(choice, cx, overlay);
+            else closeOverlay(overlay);
           })
           .child(div().size(15).flex_none().when(selected, (el) =>
             el.child(svg(`${chrome}/check.svg`).size(14).text_color(t.accent))))
@@ -142,32 +167,34 @@ export default class HerdrBot extends View {
     const overlay = props()?.overlay;
     if (overlay) return this.settings(t, provider, overlay);
 
-    const allSpaces = spaces();
-    const session = findSession(provider, allSpaces);
-    if (this.launching && findSession(this.launching, allSpaces)) this.launching = null;
-    const active = session?.space.active && session.tab.active;
-    const status = session?.tab.status;
+    const workspace = findWorkspace();
+    if (!checking() && workspace && workspace.id !== shared(spacePreference)) {
+      setShared(spacePreference, workspace.id);
+      if (workspace.name !== workspaceName) run("space.rename", { id: workspace.id, name: workspaceName });
+    }
+    if (this.launching && workspace?.tabs.some(({ name }) => name === tabTitle(this.launching))) this.launching = null;
+    const active = workspace?.active;
+    const status = workspace?.status;
     const sidebar = layout()?.children?.find(({ id }) => id === "sidebar");
     const compact = (sidebar?.size?.px ?? 268) < 160;
 
-    return h_flex().size_full().px(compact ? 4 : 8).py(5).bg(t.chrome)
-      .child(h_flex().size_full().gap(2).px(compact ? 0 : 4).items_center().rounded(8).border(1)
-        .bg(active ? t.selected : t.surface).border_color(active ? t.accent : t.border)
-        .child(h_flex().id("herdr-bot-open").h_full().flex_1().min_w(0).px(compact ? 0 : 4).gap(8)
-          .items_center().when(compact, (el) => el.justify_center()).rounded(6)
-          .cursor_pointer().hover((el) => el.bg(t.hover))
-          .accessibility_label(`Open Herdr Bot using ${provider.name}`)
-          .tooltip(`Herdr Bot · ${provider.name}${compact ? " · Right-click for settings" : ""}`)
+    return h_flex().size_full().px(compact ? 4 : 8).py(4).bg(t.chrome)
+      .child(h_flex().size_full().gap(2).px(compact ? 0 : 8).items_center().rounded(8)
+        .when(active, el => el.bg(t.selected))
+        .when(!active, el => el.hover(s => s.bg(t.hover)))
+        .child(h_flex().id("herdr-bot-open").h_full().flex_1().min_w(0).gap(9)
+          .items_center().when(compact, (el) => el.justify_center()).cursor_pointer()
+          .accessibility_label(`Open ${workspaceName} space`)
+          .tooltip(`${workspaceName}${compact ? " · Right-click for settings" : ""}`)
           .on_click((_event, cx) => this.open(provider, cx))
           .on_mouse_down("right", (_event, cx) => {
             cx.stop_propagation();
             showSettings();
           })
           .child(robotMark(t))
-          .when(!compact, (el) => el.child(v_flex().flex_1().min_w(0).gap(1)
-            .child(div().truncate().font_semibold().text_size(13).text_color(t.foreground).child("Herdr Bot"))
-            .child(div().truncate().text_size(11).text_color(t.muted).child(this.launching ? "Opening…" : provider.name))))
-          .when(!compact && Boolean(status), (el) => el.child(div().size(6).flex_none().rounded(3).bg(t[status] ?? t.dim))))
+          .when(!compact, (el) => el.child(div().flex_1().min_w(0).truncate().text_size(13).text_color(t.foreground)
+            .child(this.launching ? "Opening Herdr Bot…" : workspaceName)))
+          .when(!compact && Boolean(status) && status !== "idle", (el) => el.child(div().size(6).flex_none().rounded(3).bg(t[status] ?? t.dim))))
         .when(!compact, (el) => el.child(div().id("herdr-bot-settings").p(6).flex_none().rounded(5)
           .text_color(t.muted).cursor_pointer().hover((hover) => hover.bg(t.hover).text_color(t.foreground))
           .tooltip("Herdr Bot settings").accessibility_label("Herdr Bot settings")

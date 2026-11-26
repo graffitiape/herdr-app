@@ -29,7 +29,7 @@
             "mod": "herdr-bot"
           },
           "size": {
-            "px": 55
+            "px": 38
           }
         },
         {
@@ -40,7 +40,7 @@
               "id": "spaces",
               "type": "block",
               "content": {
-                "mod": "spaces"
+                "mod": "workspace-spaces"
               },
               "size": {
                 "weight": 1
